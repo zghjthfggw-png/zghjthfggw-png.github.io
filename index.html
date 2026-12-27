@@ -35,6 +35,13 @@ small{background:#fff}
 <h1>Coran Complet</h1>
 <p><strong>CRÉÉ PAR DAOUR</strong></p>
 </header>
+<section id="extra">
+<div class="v"><h2>Ayah du jour</h2><div id="jour">Chargement…</div></div>
+<div class="v"><h2>Ayah de la semaine</h2><div id="semaine">Chargement…</div></div>
+<div class="v" style="text-align:center"><h2>Dhikr</h2><select id="dh" style="font-size:18px;padding:8px;width:100%">
+<option>سُبْحَانَ ٱللَّٰهِ — SubhanAllah</option><option>ٱلْحَمْدُ لِلَّٰهِ — Alhamdulillah</option><option>ٱللَّٰهُ أَكْبَرُ — Allahou Akbar</option><option>لَا إِلَٰهَ إِلَّا ٱللَّٰهُ — La ilaha illa Allah</option><option>أَسْتَغْفِرُ ٱللَّٰهَ — Astaghfirullah</option></select>
+<p id="nb" style="font-size:48px;margin:8px" aria-live="polite">0</p><button id="plus" style="width:100%;font-size:22px">Compter</button><button id="zero">Remettre à zéro</button></div>
+</section>
 <div id="c">Chargement…</div>
 <div style="margin:40px 0 16px;min-height:100px">
 <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2844705005102847" data-ad-slot="6030315471" data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -80,7 +87,23 @@ async function sourate(n){
   scrollTo(0,0);
   if(aller){const x=document.getElementById("v"+aller);aller=null;if(x)x.scrollIntoView()}
 }
-const page=()=>location.hash.length>1?sourate(location.hash.slice(1)):accueil();
+let nb=0;
+const aff=()=>document.getElementById("nb").textContent=nb;
+document.getElementById("plus").onclick=()=>{nb++;aff()};
+document.getElementById("zero").onclick=document.getElementById("dh").onchange=()=>{nb=0;aff()};
+async function choisi(id,periode){
+  const z=document.getElementById(id);
+  try{
+    const [ar,fr]=await lire("ayah/"+((periode*997)%6236+1)+"/editions/quran-uthmani,fr.hamidullah");
+    const t=el("p",ar.text,"ar");t.dir="rtl";t.lang="ar";
+    const b=el("button","Lire dans la sourate "+ar.surah.number+", verset "+ar.numberInSurah);
+    b.onclick=()=>{aller=ar.numberInSurah;location.hash=ar.surah.number};
+    z.replaceChildren(t,el("p",fr.text),b);
+  }catch(e){z.textContent="Impossible de charger. Recharge la page."}
+}
+const d=new Date(),jours=Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);
+choisi("jour",jours);choisi("semaine",Math.floor((jours+3)/7));
+const page=()=>{const s=location.hash.length>1;document.getElementById("extra").hidden=s;return s?sourate(location.hash.slice(1)):accueil()};
 onhashchange=page;page();
 </script>
 </body>
