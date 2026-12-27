@@ -1,0 +1,1 @@
+{"name": "Coran Complet", "short_name": "Coran", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0b6b3a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
