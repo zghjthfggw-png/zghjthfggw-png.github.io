@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="e5noQYYWYuOQR_sRdX8oFpChjFwtCXz7cVXIt1wvtq8" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coran Complet – arabe, français et audio</title>
+<meta name="description" content="Coran Complet : lire les sourates en arabe avec la traduction en français et écouter la récitation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;line-height:1.6}
+button,input{font-size:16px;padding:10px;box-sizing:border-box}
+input,.s{width:100%;text-align:left;margin:4px 0}
+.ar{font-family:"Amiri Quran",serif;font-size:28px;line-height:2.3;text-align:right}
+.v{border-bottom:1px solid #8886;padding:12px 0}
+audio{width:100%}
+:root{color-scheme:light}
+body{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%230b6b3a' stroke-opacity='.18'%3E%3Cpath d='M15 15h30v30H15zM30 9l21 21-21 21L9 30zM0 30h9M51 30h9M30 0v9M30 51v9'/%3E%3C/svg%3E");color:#12351f;border-top:10px solid #0b6b3a}
+header{background:#0b6b3a;color:#fff;text-align:center;border-radius:120px 120px 14px 14px;padding:20px 12px;border:4px double #fff;outline:3px solid #0b6b3a}
+header h1{margin:4px 0}
+button{background:#0b6b3a;color:#fff;border:0;border-radius:10px;margin:4px 0}
+input{background:#fff;color:#12351f;border:2px solid #0b6b3a;border-radius:10px}
+.v{background:#fff;border:2px solid #0b6b3a;border-radius:14px;padding:12px;margin:12px 0}
+h2,.ar{color:#0b6b3a}
+#c{min-height:50vh}
+small{background:#fff}
+</style>
+</head>
+<body>
+<header>
+<h2 style="color:#fff;margin:0">BIENVENUE</h2>
+<p style="margin:4px">۞ ☪ ۞</p>
+<h1>Coran Complet</h1>
+<p><strong>CRÉÉ PAR DAOUR</strong></p>
+</header>
+<div id="c">Chargement…</div>
+<p><small>Texte, traduction (Hamidullah) et récitation (Alafasy) fournis par alquran.cloud.</small></p>
+<p style="background:#fff;text-align:center"><a href="presentation.html">Présentation</a> · <a href="contact.html">Contact</a> · <a href="confidentialite.html">Confidentialité</a></p>
+<script>
+const c=document.getElementById("c"),API="https://api.alquran.cloud/v1/";
+let liste=[],aller=null;
+const lu=()=>{try{const m=JSON.parse(localStorage.getItem("marque"));return m&&m.s&&m.v?m:null}catch(e){return null}};
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+async function lire(u){const r=await fetch(API+u);if(!r.ok)throw 0;return (await r.json()).data}
+function erreur(f){c.replaceChildren(el("p","Impossible de charger. Vérifie ta connexion."));const b=el("button","Réessayer");b.onclick=f;c.append(b)}
+async function accueil(){
+  const moi=location.hash;
+  try{if(!liste.length)liste=await lire("surah")}catch(e){return erreur(accueil)}
+  if(moi!==location.hash)return;
+  const q=el("input");q.placeholder="Chercher une sourate (nom ou numéro)";
+  const z=el("div");
+  const montrer=()=>{z.replaceChildren(...liste.filter(s=>(s.number+" "+s.englishName+" "+s.name).toLowerCase().includes(q.value.toLowerCase())).map(s=>{
+    const b=el("button",s.number+". "+s.englishName+" — "+s.name,"s");b.onclick=()=>location.hash=s.number;return b}))};
+  q.oninput=montrer;c.replaceChildren(q,z);montrer();
+  const m=lu();
+  if(m){const b=el("button","🔖 Reprendre : sourate "+m.s+", verset "+m.v,"s");b.onclick=()=>{aller=m.v;location.hash=m.s};c.prepend(b)}
+}
+async function sourate(n){
+  c.textContent="Chargement…";
+  let d;
+  try{d=await lire("surah/"+n+"/editions/quran-uthmani,fr.hamidullah,ar.alafasy")}catch(e){return erreur(()=>sourate(n))}
+  if(location.hash!=="#"+n)return;
+  const [ar,fr,son]=d;
+  const retour=el("button","← Toutes les sourates");retour.onclick=()=>location.hash="";
+  c.replaceChildren(retour,el("h2",ar.englishName+" — "+ar.name));
+  ar.ayahs.forEach((a,i)=>{
+    const v=el("div",null,"v"),t=el("p",a.text,"ar");t.dir="rtl";t.lang="ar";
+    const s=el("audio");s.controls=true;s.preload="none";s.src=son.ayahs[i].audio;
+    v.id="v"+a.numberInSurah;
+    const k=el("button","🔖 Marquer ce verset");
+    k.onclick=()=>{try{localStorage.setItem("marque",JSON.stringify({s:n,v:a.numberInSurah}));k.textContent="✅ Verset marqué"}catch(e){k.textContent="Impossible d’enregistrer"}};
+    v.append(t,el("p",a.numberInSurah+". "+fr.ayahs[i].text),s,k);c.append(v);
+  });
+  scrollTo(0,0);
+  if(aller){const x=document.getElementById("v"+aller);aller=null;if(x)x.scrollIntoView()}
+}
+const page=()=>location.hash.length>1?sourate(location.hash.slice(1)):accueil();
+onhashchange=page;page();
+</script>
+</body>
+</html>
